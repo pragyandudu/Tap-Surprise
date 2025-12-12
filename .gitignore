@@ -1,0 +1,221 @@
+// Tap Surprise - Flutter // main.dart
+
+/* This is a complete single-file Flutter app (main.dart) plus a sample pubspec and README for the "Tap Surprise" app you requested.
+
+Single big button on home screen
+
+On tap: shows a random result (70% dares, 20% challenges, 10% jokes)
+
+Counter tracks taps and triggers an interstitial ad every 5 results
+
+Ad integration points are marked; replace with your AdMob IDs and initialize the SDK
+
+Designed for a Light theme
+
+
+Build instructions (see README section at the end of this file) */
+
+import 'dart:math'; import 'package:flutter/material.dart';
+
+void main() { WidgetsFlutterBinding.ensureInitialized(); runApp(TapSurpriseApp()); }
+
+class TapSurpriseApp extends StatelessWidget { @override Widget build(BuildContext context) { return MaterialApp( title: 'Tap Surprise', debugShowCheckedModeBanner: false, theme: ThemeData( brightness: Brightness.light, primarySwatch: Colors.deepPurple, scaffoldBackgroundColor: Color(0xFFF7F6FF), visualDensity: VisualDensity.adaptivePlatformDensity, ), home: HomeScreen(), ); } }
+
+class HomeScreen extends StatefulWidget { @override _HomeScreenState createState() => _HomeScreenState(); }
+
+class _HomeScreenState extends State<HomeScreen> { final Random _rand = Random(); int _tapCount = 0; // count results shown — after 5 show interstitial
+
+// Sample content lists (you can replace these with your own content later) final List<String> dares = [ "🔥 Dare: Send your friend a voice note singing a song! 🎤😂", "🎯 Dare: Do a 10-second silly dance and share the video! 💃🕺", "💥 Dare: Spin around 6 times and try to walk straight! 😵🤣", "😜 Dare: Speak only in emojis for 1 minute! 😆📱", "🔥 Dare: Imitate a celebrity for 20 seconds! 🌟😂", ];
+
+final List<String> challenges = [ "⚡ Challenge: Don’t blink for 10 seconds. 👀", "💪 Challenge: Balance your phone on your head for 5 seconds. 🤳", "⚡ Challenge: Hold your breath for 7 seconds. 😮‍💨", "🏆 Challenge: Try to touch your toes without bending your knees. 😅", ];
+
+final List<String> jokes = [ "🤣 Joke: Why did the phone go to school? Because it wanted to be smarter! 🤓📱", "😄 Joke: I told my computer I needed a break — it froze. 😂❄️", "😆 Joke: Why don’t skeletons fight? They have no guts! 💀🤣", ];
+
+// Generates a random result according to the probabilities you requested String _getRandomResult() { int p = _rand.nextInt(100); // 0..99 if (p < 70) { // Dare (70%) return dares[_rand.nextInt(dares.length)]; } else if (p < 90) { // Challenge (20%) return challenges[_rand.nextInt(challenges.length)]; } else { // Joke (10%) return jokes[_rand.nextInt(jokes.length)]; } }
+
+// Placeholder for showing an interstitial ad // Integrate google_mobile_ads and load/show interstitial here. void _maybeShowAd() { if (_tapCount >= 5) { // TODO: Show interstitial ad here using your ad network // Example: MobileAds.instance.show... (see google_mobile_ads docs)
+
+// For now we just reset count and print to console
+  print('*** INTERSTITIAL AD SHOULD SHOW NOW ***');
+  _tapCount = 0;
+}
+
+}
+
+void _onTapButton() { final result = _getRandomResult(); setState(() { _tapCount += 1; });
+
+// Show result as full-screen dialog
+showDialog(
+  context: context,
+  barrierDismissible: false,
+  builder: (ctx) {
+    return WillPopScope(
+      onWillPop: () async => false,
+      child: Dialog(
+        insetPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        elevation: 8,
+        child: Container(
+          padding: EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: LinearGradient(
+              colors: [Color(0xFFffffff), Color(0xFFf0f4ff)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                result.split(':').first, // e.g. "🔥 Dare" or "⚡ Challenge" or "🤣 Joke"
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 12),
+              Text(
+                result.substring(result.indexOf(':') + 1).trim(),
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 18),
+              ),
+              SizedBox(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.of(ctx).pop();
+                      _maybeShowAd();
+                    },
+                    icon: Icon(Icons.refresh),
+                    label: Text('Next'),
+                    style: ElevatedButton.styleFrom(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                  ),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.of(ctx).pop();
+                      _maybeShowAd();
+                    },
+                    icon: Icon(Icons.arrow_back),
+                    label: Text('Back'),
+                    style: ElevatedButton.styleFrom(
+                      primary: Colors.grey[300],
+                      onPrimary: Colors.black,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                  ),
+                ],
+              )
+            ],
+          ),
+        ),
+      ),
+    );
+  },
+);
+
+}
+
+@override Widget build(BuildContext context) { final size = MediaQuery.of(context).size; return Scaffold( appBar: AppBar( title: Text('Tap Surprise'), centerTitle: true, elevation: 0, backgroundColor: Colors.transparent, foregroundColor: Colors.deepPurple, ), body: Center( child: Column( mainAxisAlignment: MainAxisAlignment.center, children: [ Text( 'Tap the big button to get a surprise!', style: TextStyle(fontSize: 16, color: Colors.grey[700]), ), SizedBox(height: 24), GestureDetector( onTap: _onTapButton, child: AnimatedContainer( duration: Duration(milliseconds: 200), width: min(size.width * 0.75, 320), height: min(size.width * 0.75, 320), decoration: BoxDecoration( shape: BoxShape.circle, gradient: RadialGradient( colors: [Colors.deepPurpleAccent, Colors.purpleAccent], center: Alignment(-0.2, -0.2), radius: 0.9, ), boxShadow: [ BoxShadow(color: Colors.purple.withOpacity(0.25), blurRadius: 20, spreadRadius: 2), ], ), child: Center( child: Text( 'TAP ME!', style: TextStyle( color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold, letterSpacing: 1.5, ), ), ), ), ), SizedBox(height: 24), Text( 'Dares most of the time • Challenges sometimes • Jokes rarely', style: TextStyle(fontSize: 14, color: Colors.grey[600]), ), ], ), ), ); } }
+
+/*
+
+pubspec.yaml (add this to your Flutter project)
+
+name: tap_surprise description: A simple one-button mystery app with dares, challenges and jokes. publish_to: 'none' version: 1.0.0+1
+
+environment: sdk: ">=2.17.0 <3.0.0"
+
+dependencies: flutter: sdk: flutter
+
+Uncomment and configure when you integrate AdMob
+
+google_mobile_ads: ^2.1.0
+
+Add other packages you may need (shared_preferences, etc.)
+
+dev_dependencies: flutter_test: sdk: flutter
+
+flutter: uses-material-design: true
+
+============================================================================== README / Build instructions (mobile-friendly)
+
+Quick summary — you chose Mobile and Light theme. Project name: Tap Surprise
+
+Options to build the app from a phone-only workflow (recommended path when you have no laptop) and best/practical path (recommended if you can use a laptop).
+
+OPTION A — (Recommended long-term): Use a laptop with Flutter SDK
+
+1. Install Flutter on your laptop (flutter.dev)
+
+
+2. Create a new project: flutter create tap_surprise
+
+
+3. Replace lib/main.dart with the provided main.dart
+
+
+4. Add google_mobile_ads to pubspec when you want ads (follow AdMob docs)
+
+
+5. Run: flutter run  (for debug) or flutter build apk --release (for release)
+
+
+6. Sign the APK and upload to Play Console
+
+
+
+OPTION B — (Mobile-first, no laptop): Use Codemagic or GitHub + Online CI
+
+1. Create a GitHub repo and push the Flutter project (you can upload files via mobile browsers)
+
+
+2. Sign up at codemagic.io (or use other builders like GitHub Actions + fastlane)
+
+
+3. Connect your GitHub repo to Codemagic and configure an Android build
+
+
+4. Start a build — Codemagic will produce a signed APK/AAB (you'll need to add signing keys)
+
+
+5. Download the APK on your phone and test/install
+
+
+
+OPTION C — (Experimental mobile compile via Termux)
+
+Some advanced users install Flutter SDK in Termux and try building on Android
+
+This is complex, slow, and not recommended for beginners.
+
+
+AdMob integration (basic notes):
+
+Add google_mobile_ads package
+
+Initialize MobileAds.instance.initialize(); in main()
+
+Create and load InterstitialAd, show it when needed
+
+Use test ad ids while testing
+
+Follow AdMob policy: do not show interstitial on every tap; use every 4-5 results
+
+
+Play Store publishing tips:
+
+Use unique package name (com.yourname.tapsurprise)
+
+Create a privacy policy if you collect nothing (still provide a privacy url)
+
+Use high-quality app icon and screenshots
+
+Do not mislead users — be transparent that app is for entertainment
+
+Use appropriate age rating and content descriptors
+
+
+============================================================================== */
